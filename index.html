@@ -100,6 +100,13 @@ header{position:sticky;top:0;z-index:30;background:var(--hbg);color:var(--hink);
 .vt svg{width:18px;height:18px}
 .cats{display:flex;gap:10px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
+.pf{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.pf::-webkit-scrollbar{display:none}
+.pf button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;font-size:14px;font-weight:600}
+.pf button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pf button.act{background:var(--c);border-color:var(--c);color:#fff}
+.pf button.act i{background:#fff}
+.pf .lb{align-self:center;font-size:13px;color:var(--mute);flex:none;margin-right:2px}
 .cats button{flex:0 0 72px;width:72px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-appearance:none;appearance:none;font-size:12px;font-weight:600;color:var(--mute);scroll-snap-align:start;padding:0}
 .cats .ic{flex:0 0 60px;width:60px;height:60px;min-height:60px;box-sizing:border-box;border-radius:var(--r);display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .cats .ic svg{display:block;width:32px;height:32px;flex:none}
@@ -245,8 +252,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.08';
+const APP_VERSION='V0.09';
 const APP_VERLAUF=[
+ {v:'V0.09',d:'21.12.2026',t:'Konsolen-Filter: PlayStation, Xbox, Switch 2 oder PC wählen – gilt für Hardware, Disc und Digital. Bei Download-Spielen zeigt der Preisvergleich dann nur die Shops für diese Konsole.'},
  {v:'V0.08',d:'21.12.2026',t:'Updates kommen jetzt sofort an: die App lädt neue Versionen selbst und startet neu. Neuer Knopf „Nach Update suchen“ in den Einstellungen.'},
  {v:'V0.07',d:'21.12.2026',t:'Falsche Bilder behoben: keine freie Wikipedia-Suche mehr. Nur noch Fotos aus dem Artikel genau zu diesem Produkt, Spiele-Cover aus dem Steam-Shop, sonst Symbol. Alte Bilder werden automatisch gelöscht.'},
  {v:'V0.06',d:'21.12.2026',t:'Neues App-Icon (Preisschild mit %) in eigenen Varianten für iPhone/iPad, Android (inkl. Themen-Icon), Windows (Kacheln, favicon) und Mac (macOS-Form).'},
@@ -330,9 +338,14 @@ const DIGI={PC:['steam','epic','ig','mmoga','fanatical','gplanet'],PS5:['psn'],X
 ].forEach(([id,n,pl,uvp,lvl,extra])=>{
  const plats=pl.split(','),pt=plats.map(x=>x==='Switch'?'Switch 2':x).join(' · ');
  const dig=[...new Set(plats.flatMap(x=>DIGI[x]).concat(extra||[]))];
- P.push({id:id+'-d',n,c:'disc',uvp,lvl,plat:pt,twin:id+'-g',game:1,s:['amazon','mm','saturn','otto','gamestop','mueller','ebay','kaufland'].filter(x=>!(x==='mueller'&&id.length%3===0))});
- P.push({id:id+'-g',n,c:'digital',uvp,lvl:Math.min(.96,lvl+.04),plat:pt,twin:id+'-d',game:1,s:dig});
+ P.push({id:id+'-d',n,c:'disc',uvp,lvl,plat:pt,plats,twin:id+'-g',game:1,s:['amazon','mm','saturn','otto','gamestop','mueller','ebay','kaufland'].filter(x=>!(x==='mueller'&&id.length%3===0))});
+ P.push({id:id+'-g',n,c:'digital',uvp,lvl:Math.min(.96,lvl+.04),plat:pt,plats,twin:id+'-d',game:1,s:dig});
 });
+const HWPLAT={ps5:['PS5'],ps5p:['PS5'],dsense:['PS5'],xsx:['Xbox'],sw2:['Switch'],deck:['PC']};
+P.forEach(p=>{if(HWPLAT[p.id])p.plats=HWPLAT[p.id]});
+/* Konsolen-Filter */
+const PLATS=[['all','Alle','#888'],['PS5','PlayStation','#0070d1'],['Xbox','Xbox','#107c10'],['Switch','Switch 2','#e60012'],['PC','PC','#5b5b66']];
+const platOf=sh=>{const x=PLAT[sh];return x?x.replace('-Key',''):null};
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const catOf=id=>CATS.find(c=>c.id===id);
 
@@ -340,7 +353,7 @@ const catOf=id=>CATS.find(c=>c.id===id);
 const h32=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const rnd=s=>{let t=h32(s)+0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 const today0=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
-const DEF=()=>({watch:[],hits:[],alarm:false,dayOff:0,notif:false,sort:'disc',shops:[{...GAMESHOPS[0]}],pages:[],skin:'neon',layout:'list'});
+const DEF=()=>({plat:'all',watch:[],hits:[],alarm:false,dayOff:0,notif:false,sort:'disc',shops:[{...GAMESHOPS[0]}],pages:[],skin:'neon',layout:'list'});
 let S=DEF();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -354,7 +367,8 @@ function offerPrice(p,sh,d){
  return Math.max(round99(p.uvp*Math.min(1.02,base+wave+noise+flash)),1);
 }
 function offers(p,d=day()){
- return(p.s||catOf(p.c).s).filter(sh=>p.c==='digital'||rnd(p.id+sh+'has')>.12||sh==='amazon').map(sh=>{
+ let L=p.s||catOf(p.c).s;if(p.c==='digital'&&S.plat&&S.plat!=='all'&&p.plats&&p.plats.includes(S.plat))L=L.filter(sh=>platOf(sh)===S.plat);
+ return L.filter(sh=>p.c==='digital'||rnd(p.id+sh+'has')>.12||sh==='amazon').map(sh=>{
   const o=SHOPS[sh],pr=offerPrice(p,sh,d);const ship=o.free&&pr>=o.free?0:o.ship;
   return{sh,o,pr,ship,tot:Math.round((pr+ship)*100)/100,stock:!!o.dig||rnd(p.id+sh+'st'+d)>.15};
  }).sort((a,b)=>(b.stock-a.stock)||a.tot-b.tot);
@@ -501,26 +515,31 @@ const sgn=d=>(d>0?'−':d<0?'+':'')+Math.abs(d).toLocaleString('de-DE')+' %';
 const watched=id=>S.watch.some(x=>x.id===id);
 function item(p){const b=best(p),d=Math.round((1-b.tot/p.uvp)*100),w=watched(p.id);
  if(S.layout==='grid')return`<button class="tile" data-p="${p.id}">${pimg(p.c,p.id)}${d>0?`<span class="badge">−${d} %</span>`:''}<h3>${esc(p.n)}</h3><span class="price">${eur(b.tot)}</span><span class="sub">${w?'<i class="dot"></i>':''}${p.game?(p.c==='disc'?'Disc':'Digital')+' · '+esc(p.plat):esc(b.o.n)+' · <s>'+eur(p.uvp)+'</s>'}</span></button>`;
- return`<button class="row" data-p="${p.id}">${pimg(p.c,p.id)}<div><h3>${esc(p.n)}</h3><div class="sub">${w?'<i class="dot"></i>':''}${p.game?(p.c==='disc'?'Disc':'Digital')+' · '+esc(p.plat):esc(b.o.n)+' · UVP <s>'+eur(p.uvp)+'</s>'}</div>${p.game?`<div class="sub">günstigst bei ${esc(b.o.n)}</div>`:''}</div><div class="rt"><span class="price">${eur(b.tot)}</span>${d>0?`<span class="badge">−${d} %</span>`:''}</div></button>`}
+ return`<button class="row" data-p="${p.id}">${pimg(p.c,p.id)}<div><h3>${esc(p.n)}</h3><div class="sub">${w?'<i class="dot"></i>':''}${p.game?(p.c==='disc'?'Disc':'Digital')+' · '+esc(S.plat&&S.plat!=='all'&&p.plats.includes(S.plat)?PLATS.find(x=>x[0]===S.plat)[1]:p.plat):esc(b.o.n)+' · UVP <s>'+eur(p.uvp)+'</s>'}</div>${p.game?`<div class="sub">günstigst bei ${esc(b.o.n)}</div>`:''}</div><div class="rt"><span class="price">${eur(b.tot)}</span>${d>0?`<span class="badge">−${d} %</span>`:''}</div></button>`}
 const wrapItems=list=>S.layout==='grid'?`<div class="grid">${list.map(item).join('')}</div>`:`<div class="list">${list.map(item).join('')}</div>`;
 function sorted(list){const k=S.sort;return list.map(p=>({p,t:best(p).tot,d:disc(p)})).sort((a,b)=>k==='price'?a.t-b.t:k==='name'?a.p.n.localeCompare(b.p.n):b.d-a.d).map(x=>x.p)}
 const tools=()=>`<div class="tools"><select id="sort" aria-label="Sortierung">${[['disc','Rabatt'],['price','Preis'],['name','A–Z']].map(([v,t])=>`<option value="${v}" ${S.sort===v?'selected':''}>${t}</option>`).join('')}</select><div class="vt"><button data-lay="list" class="${S.layout!=='grid'?'act':''}" aria-label="Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button data-lay="grid" class="${S.layout==='grid'?'act':''}" aria-label="Kacheln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div></div>`;
 const shopLinks=q=>`<div class="ext">${[...Object.values(SHOPS).slice(0,6).map(s=>[s.n,s.u]),...COMPARE].map(([n,u])=>`<a href="${u(enc(q))}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div>`;
+const GAMECATS=['all','hw','disc','digital'];
+function byPlat(list,keepOther){if(!S.plat||S.plat==='all'||(tab!=='search'&&!GAMECATS.includes(cat)))return list;return list.filter(p=>p.plats?p.plats.includes(S.plat):!!keepOther)}
+function platBar(){if(!GAMECATS.includes(cat)&&tab!=='search')return'';
+ return`<div class="pf" role="group" aria-label="Konsole"><span class="lb">Konsole</span>${PLATS.map(([k,n,c])=>`<button data-plat="${k}" class="${(S.plat||'all')===k?'act':''}" style="--c:${c}" aria-pressed="${(S.plat||'all')===k}"><i></i>${n}</button>`).join('')}</div>`}
 const demoNote='<p class="note">Beispielpreise zum Ausprobieren – die Shop-Links öffnen die echten Shops.</p>';
 
 /* ---------- Ansichten ---------- */
 const V={
  home(){
-  const list=cat==='all'?P:P.filter(p=>p.c===cat),top=[...list].sort((a,b)=>disc(b)-disc(a))[0],tb=best(top);
+  const list=byPlat(cat==='all'?P:P.filter(p=>p.c===cat)),top=[...list].sort((a,b)=>disc(b)-disc(a))[0],tb=top&&best(top);
   const cats=[{id:'all',n:'Alle'},...CATS].map(c=>`<button data-c="${c.id}" class="${c.id===cat?'act':''}"><span class="ic">${ICON[c.id]}</span>${esc(c.id==='all'?'Alle':c.k||c.n.split(' ')[0])}</button>`).join('');
-  return`<div class="cats" id="cats">${cats}</div>
+  if(!top)return`<div class="cats" id="cats">${cats}</div>${platBar()}<div class="empty" style="margin-top:16px">Für ${esc(PLATS.find(x=>x[0]===S.plat)[1])} gibt es hier nichts. <button class="btn sm" data-plat="all">Alle Konsolen zeigen</button></div>`;
+  return`<div class="cats" id="cats">${cats}</div>${platBar()}
   <button class="hero" data-p="${top.id}"><div><small>Deal des Tages</small><h3>${esc(top.n)}</h3><span class="price">${eur(tb.tot)}</span><div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge">−${disc(top)} %</span><s>UVP ${eur(top.uvp)}</s></div><div class="note" style="margin-top:6px;color:inherit;opacity:.8">bei ${esc(tb.o.n)}</div></div>${pimg(top.c,top.id)}</button>
   ${demoNote}
-  <section class="sec"><div class="sech"><h2>${cat==='all'?'Alle Deals':esc(catOf(cat).n)}</h2>${tools()}</div>${wrapItems(sorted(list))}</section>`;
+  <section class="sec"><div class="sech"><h2>${cat==='all'?(S.plat!=='all'?'Alle Deals · '+esc(PLATS.find(x=>x[0]===S.plat)[1]):'Alle Deals'):esc(catOf(cat).n)}</h2>${tools()}</div>${wrapItems(sorted(list))}</section>`;
  },
  search(){
-  const r=find(query);
-  return`<section class="sec"><div class="sech"><h2>${r.length} Treffer für „${esc(query)}“</h2>${r.length?tools():''}</div>${r.length?wrapItems(sorted(r)):`<div class="empty">Das habe ich noch nicht in meiner Liste.<br>Direkt in den Shops suchen:${shopLinks(query)}</div>`}
+  const all=find(query),r=byPlat(all,true);
+  return`${all.some(p=>p.plats)?platBar():''}<section class="sec"><div class="sech"><h2>${r.length} Treffer für „${esc(query)}“</h2>${r.length?tools():''}</div>${r.length?wrapItems(sorted(r)):`<div class="empty">Das habe ich noch nicht in meiner Liste.<br>Direkt in den Shops suchen:${shopLinks(query)}</div>`}
   ${myLinks(query,'In meinen Shops')}${r.length?`<p class="note">Nicht dabei? Direkt suchen:</p>${shopLinks(query)}`:''}</section>`;
  },
  list(){
@@ -576,6 +595,7 @@ $('view').addEventListener('click',e=>{
  if(t.dataset.p)return openP(t.dataset.p);
  if(t.dataset.pg)return openPage(t.dataset.pg);
  if(t.dataset.c){cat=t.dataset.c;render();return}
+ if(t.dataset.plat){S.plat=t.dataset.plat;save();render();return}
  if(t.dataset.sub){sub=t.dataset.sub;render();return}
  if(t.dataset.lay){S.layout=t.dataset.lay;save();render();return}
  if(t.dataset.skin){S.skin=t.dataset.skin;save();applySkin();render();toast('Design „'+SKINS.find(x=>x.id===S.skin).n+'“');return}
@@ -625,9 +645,9 @@ function openP(id){
  const p=byId[id];cur=p;const os=offers(p),b=os[0],sp=spark(p),w=S.watch.find(x=>x.id===id),q=enc(p.n);
  showSheet(`${head(esc(p.n))}<div class="big">${pimg(p.c,p.id)}<div><small>Bester Preis inkl. Versand</small><span class="price">${eur(b.tot)}</span><small style="margin-top:6px">bei <b style="color:var(--ink)">${esc(b.o.n)}</b> · <span class="badge" style="width:auto;height:auto;transform:none;border-radius:6px;padding:0 6px;box-shadow:none">−${disc(p)} %</span> · UVP ${eur(p.uvp)}</small></div></div>
  ${S.pics!==false?`<div class="rowb" style="margin-top:10px"><button class="btn sm" data-pic="next">Bild neu laden</button><label class="btn sm" style="cursor:pointer">Eigenes Foto<input type="file" accept="image/*" id="picF" hidden></label><button class="btn sm" data-pic="none">Symbol</button></div>`:''}
- ${p.game?`<div class="box" style="gap:8px"><div class="seg"><button data-twin="${p.id.replace(/-[dg]$/,'-d')}" class="${p.c==='disc'?'act':''}">Disc (CD)</button><button data-twin="${p.id.replace(/-[dg]$/,'-g')}" class="${p.c==='digital'?'act':''}">Digital</button></div><span class="note" style="margin:0">Plattform: ${esc(p.plat)} · andere Version ab ${eur(best(byId[p.twin]).tot)}</span></div>`:''}
+ ${p.game?`<div class="box" style="gap:8px"><div class="seg"><button data-twin="${p.id.replace(/-[dg]$/,'-d')}" class="${p.c==='disc'?'act':''}">Disc (CD)</button><button data-twin="${p.id.replace(/-[dg]$/,'-g')}" class="${p.c==='digital'?'act':''}">Digital</button></div><span class="note" style="margin:0">Plattform: ${esc(p.plat)} · andere Version ab ${eur(best(byId[p.twin]).tot)}</span>${p.c==='digital'?`<div class="pf" style="padding-top:4px">${PLATS.filter(x=>x[0]==='all'||p.plats.includes(x[0])).map(([k,n,c])=>`<button data-splat="${k}" class="${(S.plat||'all')===k?'act':''}" style="--c:${c}"><i></i>${k==='all'?'Alle Shops':n}</button>`).join('')}</div>`:''}</div>`:''}
  <div class="box chart"><div class="lbl"><span>Preisverlauf 30 Tage</span><span>Tief ${eur(sp.mn)} · Hoch ${eur(sp.mx)}</span></div>${sp.svg}<div class="lbl"><span>vor 30 Tagen</span><span>${sp.now<=sp.mn+.01?'jetzt Tiefstpreis':'heute'}</span></div></div>
- <div class="sech" style="margin-top:18px;margin-bottom:8px"><h2 style="font-size:19px">${os.length} Shops im Vergleich</h2></div>
+ <div class="sech" style="margin-top:18px;margin-bottom:8px"><h2 style="font-size:19px">${os.length} ${os.length===1?'Shop':'Shops'} im Vergleich</h2></div>
  <div class="list">${os.map((o,i)=>`<a class="row offer ${i===0?'top':''}" href="${o.o.u(q)}" target="_blank" rel="noopener"><span class="sb" style="background:${o.o.c};width:44px;height:44px;margin-left:6px">${esc(o.o.n[0])}</span><div><h3>${esc(o.o.n)}</h3><div class="sub">${o.o.dig?'Sofort-Download · '+PLAT[o.sh]:eur(o.pr)+' + '+(o.ship?eur(o.ship)+' Versand':'gratis Versand')+(o.stock?'':' · nicht lieferbar')}</div></div><div class="rt"><span class="price">${eur(o.tot)}</span><span class="go">Zum Shop ↗</span></div></a>`).join('')}</div>
  ${alarmBox(p,w)}
  ${myLinks(p.n,'In meinen Shops')}
@@ -648,6 +668,7 @@ $('panel').addEventListener('click',e=>{
  if(t.id==='close')return closeSheet();
  if(t.dataset.act)return act(t);
  if(t.dataset.twin)return openP(t.dataset.twin);
+ if(t.dataset.splat&&p){S.plat=t.dataset.splat;save();openP(p.id);render();return}
  if(t.dataset.pic&&p){const m=IMG[p.id]||{};
   if(t.dataset.pic==='none'){imgPut(p.id,{...m,src:null,none:1});openP(p.id);render();return}
   if(m.cand&&m.cand.length>1){const i=((m.i||0)+1)%m.cand.length;toast('Lade Bild '+(i+1)+' von '+m.cand.length+' …');prep(m.cand[i],!p.game).then(src=>{imgPut(p.id,{...m,src,i,none:0,cover:!!p.game});if(cur===p)openP(p.id);render()}).catch(()=>toast('Bild nicht erreichbar'));return}
