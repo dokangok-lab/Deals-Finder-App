@@ -213,6 +213,7 @@ header{position:sticky;top:0;z-index:30;background:var(--hbg);color:var(--hink);
 .big small{color:var(--mute);font-size:13px;display:block}
 .chart svg{width:100%;height:110px;display:block}
 .chart .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.offer .sub{white-space:normal}
 .offer .go{font-size:12px;color:var(--acc);font-weight:700}
 .offer.top{background:color-mix(in srgb,var(--ok) 10%,transparent)}
 .rng{display:grid;gap:4px}
@@ -252,8 +253,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.09';
+const APP_VERSION='V0.10';
 const APP_VERLAUF=[
+ {v:'V0.10',d:'21.12.2026',t:'Mehr Key-Shops für PC-Spiele: offizielle Händler Green Man Gaming, GamersGate, IndieGala sowie die Marktplätze Eneba, Kinguin, G2A und Gamivo (mit Hinweis, in den Einstellungen abschaltbar).'},
  {v:'V0.09',d:'21.12.2026',t:'Konsolen-Filter: PlayStation, Xbox, Switch 2 oder PC wählen – gilt für Hardware, Disc und Digital. Bei Download-Spielen zeigt der Preisvergleich dann nur die Shops für diese Konsole.'},
  {v:'V0.08',d:'21.12.2026',t:'Updates kommen jetzt sofort an: die App lädt neue Versionen selbst und startet neu. Neuer Knopf „Nach Update suchen“ in den Einstellungen.'},
  {v:'V0.07',d:'21.12.2026',t:'Falsche Bilder behoben: keine freie Wikipedia-Suche mehr. Nur noch Fotos aus dem Artikel genau zu diesem Produkt, Spiele-Cover aus dem Steam-Shop, sonst Symbol. Alte Bilder werden automatisch gelöscht.'},
@@ -296,11 +298,21 @@ const GAMESHOPS=[
  ['humble','Humble Bundle','#cb272c','https://www.humblebundle.com/store','https://www.humblebundle.com/store/search?search={q}'],
  ['fanatical','Fanatical','#ff9800','https://www.fanatical.com/de/','https://www.fanatical.com/de/search?search={q}'],
  ['gplanet','Gamesplanet','#0a4f9e','https://de.gamesplanet.com/','https://de.gamesplanet.com/search?query={q}'],
+ ['gmg','Green Man Gaming','#00a651','https://www.greenmangaming.com/de/','https://www.greenmangaming.com/de/search/?query={q}'],
+ ['ggate','GamersGate','#1f6feb','https://www.gamersgate.com/','https://www.gamersgate.com/games/?query={q}'],
+ ['igala','IndieGala','#d0021b','https://www.indiegala.com/','https://www.indiegala.com/search/{q}'],
+ ['eneba','Eneba','#6b3df5','https://www.eneba.com/de/','https://www.eneba.com/de/store/all?text={q}'],
+ ['kinguin','Kinguin','#f7931e','https://www.kinguin.net/','https://www.kinguin.net/listing?phrase={q}'],
+ ['g2a','G2A','#f05f00','https://www.g2a.com/de/','https://www.g2a.com/de/search?query={q}'],
+ ['gamivo','Gamivo','#e6007e','https://www.gamivo.com/de/','https://www.gamivo.com/de/search/{q}'],
 ].map(([id,n,c,url,s])=>({id,n,c,url,s}));
 /* Digitale Shops: offizielle Stores etwas teurer, Key-Shops günstiger */
-const PLAT={steam:'PC',epic:'PC',gog:'PC',ig:'PC-Key',mmoga:'PC-Key',humble:'PC',fanatical:'PC-Key',gplanet:'PC-Key',psn:'PS5',xbox:'Xbox',eshop:'Switch'};
-const MUL={steam:1.12,epic:1.1,gog:1.1,psn:1.16,xbox:1.16,eshop:1.14,ig:.9,mmoga:.93,humble:1,fanatical:.95,gplanet:.96};
-GAMESHOPS.forEach(g=>{if(!SHOPS[g.id])SHOPS[g.id]={n:g.n,c:g.c,u:q=>g.s.replace('{q}',q),ship:0,dig:1,mul:MUL[g.id]}});
+const PLAT={gmg:'PC-Key',ggate:'PC-Key',igala:'PC-Key',eneba:'PC-Key',kinguin:'PC-Key',g2a:'PC-Key',gamivo:'PC-Key',steam:'PC',epic:'PC',gog:'PC',ig:'PC-Key',mmoga:'PC-Key',humble:'PC',fanatical:'PC-Key',gplanet:'PC-Key',psn:'PS5',xbox:'Xbox',eshop:'Switch'};
+/* Key-Marktplätze: viele Verkäufer, meist günstig – Region und Käuferschutz beachten */
+const MARKET=new Set(['eneba','kinguin','g2a','gamivo']);
+const AUTH=new Set(['humble','fanatical','gplanet','gmg','ggate','igala']);
+const MUL={gmg:.95,ggate:.97,igala:.98,eneba:.84,kinguin:.86,g2a:.83,gamivo:.85,steam:1.12,epic:1.1,gog:1.1,psn:1.16,xbox:1.16,eshop:1.14,ig:.9,mmoga:.93,humble:1,fanatical:.95,gplanet:.96};
+GAMESHOPS.forEach(g=>{if(!SHOPS[g.id])SHOPS[g.id]={n:g.n,c:g.c,u:q=>g.s.replace('{q}',q),ship:0,dig:1,mul:MUL[g.id],mkt:MARKET.has(g.id),auth:AUTH.has(g.id)}});
 const presetList=()=>[...GAMESHOPS,...Object.entries(SHOPS).filter(([id,o])=>!o.dig).map(([id,o])=>{const s=o.u('{q}');let url=s;try{url=new URL(s.replace('{q}','x')).origin+'/'}catch(e){}return{id,n:o.n,c:o.c,url,s}})];
 const COMPARE=[['idealo',q=>'https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q='+q],['Geizhals',q=>'https://geizhals.de/?fs='+q],['mydealz',q=>'https://www.mydealz.de/search?q='+q]];
 
@@ -328,7 +340,7 @@ const P=[
  ['lego','LEGO Technic Ferrari','kids',449.99,.78],['tonie','Toniebox 2 Starterset','kids',99.95,.88],['pokemon','Pokémon Sammelkarten Display','kids',179,.84],
 ].map(([id,n,c,uvp,lvl])=>({id,n,c,uvp,lvl}));
 /* Spiele: je Spiel eine Disc- und eine Digital-Version */
-const DIGI={PC:['steam','epic','ig','mmoga','fanatical','gplanet'],PS5:['psn'],Xbox:['xbox'],Switch:['eshop']};
+const DIGI={PC:['steam','epic','gmg','fanatical','gplanet','ggate','igala','ig','mmoga','eneba','kinguin','g2a','gamivo'],PS5:['psn'],Xbox:['xbox'],Switch:['eshop']};
 [
  ['fc26','EA Sports FC 26','PS5,Xbox,PC,Switch',79.99,.62],['yotei','Ghost of Yōtei','PS5',79.99,.82],['mkw','Mario Kart World','Switch',89.99,.9],
  ['bf6','Battlefield 6','PS5,Xbox,PC',79.99,.78],['bo7','Call of Duty: Black Ops 7','PS5,Xbox,PC',79.99,.74],['hogw','Hogwarts Legacy','PS5,Xbox,PC,Switch',69.99,.45],
@@ -368,6 +380,7 @@ function offerPrice(p,sh,d){
 }
 function offers(p,d=day()){
  let L=p.s||catOf(p.c).s;if(p.c==='digital'&&S.plat&&S.plat!=='all'&&p.plats&&p.plats.includes(S.plat))L=L.filter(sh=>platOf(sh)===S.plat);
+ if(S.mkt===false)L=L.filter(sh=>!SHOPS[sh].mkt);
  return L.filter(sh=>p.c==='digital'||rnd(p.id+sh+'has')>.12||sh==='amazon').map(sh=>{
   const o=SHOPS[sh],pr=offerPrice(p,sh,d);const ship=o.free&&pr>=o.free?0:o.ship;
   return{sh,o,pr,ship,tot:Math.round((pr+ship)*100)/100,stock:!!o.dig||rnd(p.id+sh+'st'+d)>.15};
@@ -549,6 +562,8 @@ const V={
  set(){
   const sk=SKINS.map(s=>`<button class="skin ${S.skin===s.id?'act':''}" data-skin="${s.id}" aria-pressed="${S.skin===s.id}"><div class="pv" style="background:${s.bg};color:${s.ink}"><b style="font-family:${s.id==='deal'?'Archivo Black':s.id==='neon'?'Chakra Petch':'inherit'}">DEALS <span style="color:${s.c1}">FINDER</span></b><i style="background:${s.c2};width:90%"></i><i style="background:${s.c3};width:55%"></i><i style="background:${s.c1};width:30%"></i></div><span>${s.n}<small>${s.d}</small></span></button>`).join('');
   return`<section class="sec"><div class="sech"><h2>Design</h2></div><div class="skins">${sk}</div></section>
+  <section class="sec"><div class="sech"><h2>Digitale Spiele</h2></div><div class="box" style="margin-top:0">
+   <div class="sw"><div><b>Key-Marktplätze anzeigen</b><p class="note">Eneba, Kinguin, G2A, Gamivo: oft am günstigsten, aber viele verschiedene Verkäufer. Offizielle Händler wie Green Man Gaming, Fanatical, Humble, Gamesplanet, GamersGate und IndieGala sind immer dabei.</p></div><button class="tg ${S.mkt!==false?'on':''}" id="tgM" aria-label="Key-Marktplätze anzeigen" aria-pressed="${S.mkt!==false}"></button></div></div></section>
   <section class="sec"><div class="sech"><h2>Produktbilder</h2></div><div class="box" style="margin-top:0">
    <div class="sw"><div><b>Bilder anzeigen</b><p class="note">Nur geprüfte Bilder: Produktfotos aus dem passenden Wikipedia-Artikel, Spiele-Cover aus dem Steam-Shop, sonst Symbole oder dein eigenes Foto. Laden nur online in der App auf GitHub Pages, nicht in der Claude-Vorschau.</p></div><button class="tg ${S.pics!==false?'on':''}" id="tgP" aria-label="Bilder anzeigen" aria-pressed="${S.pics!==false}"></button></div>
    <div class="sw"><div><b>Hintergrund entfernen</b><p class="note">Schneidet einfarbige Hintergründe automatisch weg. Spiele-Cover bleiben ganz.</p></div><button class="tg ${S.cut!==false?'on':''}" id="tgC" aria-label="Hintergrund entfernen" aria-pressed="${S.cut!==false}"></button></div>
@@ -607,6 +622,7 @@ $('view').addEventListener('click',e=>{
  if(id==='tgP'){S.pics=S.pics===false;save();render();return}
  if(id==='tgC'){S.cut=S.cut===false;save();imgClear();render();toast(S.cut?'Hintergründe werden entfernt':'Bilder mit Hintergrund');return}
  if(id==='upd')return checkUpdate();
+ if(id==='tgM'){S.mkt=S.mkt===false;save();render();toast(S.mkt?'Marktplätze werden angezeigt':'Nur offizielle Shops und Händler');return}
  if(id==='reImg'){imgClear();render();toast('Bilder werden neu geladen');return}
  if(id==='tgN')return S.notif?(S.notif=false,save(),render()):askNotif();
  if(id==='aC'){checkAlarms(true);render()}
@@ -648,7 +664,7 @@ function openP(id){
  ${p.game?`<div class="box" style="gap:8px"><div class="seg"><button data-twin="${p.id.replace(/-[dg]$/,'-d')}" class="${p.c==='disc'?'act':''}">Disc (CD)</button><button data-twin="${p.id.replace(/-[dg]$/,'-g')}" class="${p.c==='digital'?'act':''}">Digital</button></div><span class="note" style="margin:0">Plattform: ${esc(p.plat)} · andere Version ab ${eur(best(byId[p.twin]).tot)}</span>${p.c==='digital'?`<div class="pf" style="padding-top:4px">${PLATS.filter(x=>x[0]==='all'||p.plats.includes(x[0])).map(([k,n,c])=>`<button data-splat="${k}" class="${(S.plat||'all')===k?'act':''}" style="--c:${c}"><i></i>${k==='all'?'Alle Shops':n}</button>`).join('')}</div>`:''}</div>`:''}
  <div class="box chart"><div class="lbl"><span>Preisverlauf 30 Tage</span><span>Tief ${eur(sp.mn)} · Hoch ${eur(sp.mx)}</span></div>${sp.svg}<div class="lbl"><span>vor 30 Tagen</span><span>${sp.now<=sp.mn+.01?'jetzt Tiefstpreis':'heute'}</span></div></div>
  <div class="sech" style="margin-top:18px;margin-bottom:8px"><h2 style="font-size:19px">${os.length} ${os.length===1?'Shop':'Shops'} im Vergleich</h2></div>
- <div class="list">${os.map((o,i)=>`<a class="row offer ${i===0?'top':''}" href="${o.o.u(q)}" target="_blank" rel="noopener"><span class="sb" style="background:${o.o.c};width:44px;height:44px;margin-left:6px">${esc(o.o.n[0])}</span><div><h3>${esc(o.o.n)}</h3><div class="sub">${o.o.dig?'Sofort-Download · '+PLAT[o.sh]:eur(o.pr)+' + '+(o.ship?eur(o.ship)+' Versand':'gratis Versand')+(o.stock?'':' · nicht lieferbar')}</div></div><div class="rt"><span class="price">${eur(o.tot)}</span><span class="go">Zum Shop ↗</span></div></a>`).join('')}</div>
+ ${b.o.mkt?`<p class="note" style="margin:0 0 8px">Günstigster Preis auf einem Marktplatz mit vielen Verkäufern: auf Region (EU/Global), Plattform und Käuferschutz achten. Am sichersten bei offiziellen Händlern.</p>`:''}<div class="list">${os.map((o,i)=>`<a class="row offer ${i===0?'top':''}" href="${o.o.u(q)}" target="_blank" rel="noopener"><span class="sb" style="background:${o.o.c};width:44px;height:44px;margin-left:6px">${esc(o.o.n[0])}</span><div><h3>${esc(o.o.n)}</h3><div class="sub">${o.o.dig?'Download · '+PLAT[o.sh]+(o.o.mkt?' · <b style="color:var(--hot)">Marktplatz</b>':o.o.auth?' · offizieller Händler':''):eur(o.pr)+' + '+(o.ship?eur(o.ship)+' Versand':'gratis Versand')+(o.stock?'':' · nicht lieferbar')}</div></div><div class="rt"><span class="price">${eur(o.tot)}</span><span class="go">Zum Shop ↗</span></div></a>`).join('')}</div>
  ${alarmBox(p,w)}
  ${myLinks(p.n,'In meinen Shops')}
  <p class="note">Auch vergleichen bei: ${COMPARE.map(([n,u])=>`<a href="${u(q)}" target="_blank" rel="noopener" style="color:var(--acc)">${n}</a>`).join(' · ')}</p>`);
