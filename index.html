@@ -9,7 +9,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deals Finder">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="mask-icon" href="icons/safari-pinned-tab.svg" color="#ff2bd6">
+<meta name="application-name" content="Deals Finder">
+<meta name="msapplication-TileColor" content="#07070c">
+<meta name="msapplication-TileImage" content="icons/mstile-150.png">
+<meta name="msapplication-config" content="browserconfig.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap">
 <script>try{const s=JSON.parse(localStorage.getItem('dealsfinder.v1')||'{}');if(s.skin)document.documentElement.dataset.skin=s.skin}catch(e){}</script>
@@ -234,8 +245,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.05';
+const APP_VERSION='V0.06';
 const APP_VERLAUF=[
+ {v:'V0.06',d:'21.12.2026',t:'Neues App-Icon (Preisschild mit %) in eigenen Varianten für iPhone/iPad, Android (inkl. Themen-Icon), Windows (Kacheln, favicon) und Mac (macOS-Form).'},
  {v:'V0.05',d:'21.12.2026',t:'Echte Produktbilder aus Wikipedia, Hintergrund wird automatisch entfernt. Im Produkt: anderes Bild wählen, eigenes Foto hochladen oder Symbol zeigen. Neue Einstellungen unter Produktbilder.'},
  {v:'V0.04',d:'21.12.2026',t:'Neue Spiele-Kategorien: Hardware, Spiele (Disc) und Spiele (Digital). Jedes Spiel gibt es als Disc und als Download, im Produkt umschaltbar. Neue Shops: GameStop, Müller, Fanatical, Gamesplanet; Steam, PlayStation Store & Co. im Preisvergleich.'},
  {v:'V0.03',d:'21.12.2026',t:'Neues Design und neue Oberfläche: vier Designs zur Wahl (Neon, Clean, Deal, iOS), Produktbilder, kompakte Liste oder Kacheln, neue Navigation mit Entdecken, Merkliste und Einstellungen.'},
@@ -437,7 +449,7 @@ async function notify(title,body){
  toast(title+' – '+body);
  try{if(S.notif&&'Notification'in window&&Notification.permission==='granted'){
   const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-  if(r)r.showNotification(title,{body,icon:'icon-192.png',tag:title});else new Notification(title,{body});
+  if(r)r.showNotification(title,{body,icon:'icons/android-192.png',tag:title});else new Notification(title,{body});
  }}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
 }

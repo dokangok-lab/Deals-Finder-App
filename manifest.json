@@ -1,1 +1,23 @@
-{"name":"DEALS FINDER","short_name":"Deals Finder","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07070c","theme_color":"#07070c","lang":"de","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "DEALS FINDER",
+  "short_name": "Deals Finder",
+  "description": "Preisvergleich mit Alarm-Modus",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070c",
+  "theme_color": "#07070c",
+  "lang": "de",
+  "icons": [
+    {"src": "icons/macos-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/android-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/windows-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any"},
+    {"src": "icons/windows-44.png", "sizes": "44x44", "type": "image/png", "purpose": "any"},
+    {"src": "icons/android-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/android-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/android-monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome"},
+    {"src": "icons/macos-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}
+  ]
+}
