@@ -245,8 +245,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.06';
+const APP_VERSION='V0.07';
 const APP_VERLAUF=[
+ {v:'V0.07',d:'21.12.2026',t:'Falsche Bilder behoben: keine freie Wikipedia-Suche mehr. Nur noch Fotos aus dem Artikel genau zu diesem Produkt, Spiele-Cover aus dem Steam-Shop, sonst Symbol. Alte Bilder werden automatisch gelöscht.'},
  {v:'V0.06',d:'21.12.2026',t:'Neues App-Icon (Preisschild mit %) in eigenen Varianten für iPhone/iPad, Android (inkl. Themen-Icon), Windows (Kacheln, favicon) und Mac (macOS-Form).'},
  {v:'V0.05',d:'21.12.2026',t:'Echte Produktbilder aus Wikipedia, Hintergrund wird automatisch entfernt. Im Produkt: anderes Bild wählen, eigenes Foto hochladen oder Symbol zeigen. Neue Einstellungen unter Produktbilder.'},
  {v:'V0.04',d:'21.12.2026',t:'Neue Spiele-Kategorien: Hardware, Spiele (Disc) und Spiele (Digital). Jedes Spiel gibt es als Disc und als Download, im Produkt umschaltbar. Neue Shops: GameStop, Müller, Fanatical, Gamesplanet; Steam, PlayStation Store & Co. im Preisvergleich.'},
@@ -383,7 +384,7 @@ const ICON={
 const hue=s=>Math.floor(rnd(s+'hue')*360);
 const pimg=(cat,seed)=>{const m=S.pics!==false&&IMG[seed],has=m&&m.src&&!m.none;
  if(S.pics!==false&&!IMG[seed]&&byId[seed])want.add(seed);
- return`<div class="pimg${has&&m.cover?' cover':''}" data-img="${esc(seed)}" style="--h:${hue(seed)}" aria-hidden="true">${has?`<img src="${esc(m.src)}" alt="" loading="lazy">`:ICON[cat]||ICON.all}</div>`};
+ return`<div class="pimg${has&&m.cover?' cover':''}" data-img="${esc(seed)}" data-cat="${esc(cat)}" style="--h:${hue(seed)}" aria-hidden="true">${has?`<img src="${esc(m.src)}" alt="" loading="lazy">`:ICON[cat]||ICON.all}</div>`};
 
 /* ---------- Produktbilder (Wikipedia) + Hintergrund entfernen ---------- */
 const IMG={},want=new Set(),tried=new Set();let db=null,busy=0,netOk=true;
@@ -391,11 +392,14 @@ const idb=()=>new Promise(res=>{try{const r=indexedDB.open('dealsfinder',1);r.on
 const idbAll=()=>new Promise(res=>{try{const rq=db.transaction('img').objectStore('img').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){IMG[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}});
 const imgPut=(k,v)=>{IMG[k]=v;try{db&&db.transaction('img','readwrite').objectStore('img').put(v,k)}catch(e){}};
 const imgClear=()=>{for(const k in IMG)delete IMG[k];tried.clear();want.clear();netOk=true;try{db&&db.transaction('img','readwrite').objectStore('img').clear()}catch(e){}};
-async function wikiCands(q,lang){
- const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=6&gsrsearch=${enc(q)}&prop=pageimages&piprop=thumbnail&pithumbsize=600`);
- const j=await r.json();return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>p.thumbnail&&p.thumbnail.source).filter(Boolean);
+/* Nur geprüfte Quellen: Wikipedia-Artikel genau zu diesem Produkt (kein freies Suchen mehr), Spiele-Cover aus dem Steam-Shop */
+async function wikiImg(title){
+ const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${enc(title)}&prop=pageimages&piprop=thumbnail&pithumbsize=600`);
+ const j=await r.json(),pg=Object.values((j.query||{}).pages||{})[0],u=pg&&pg.thumbnail&&pg.thumbnail.source;
+ return u&&!/\.svg/i.test(u)&&!/logo/i.test(u)?[u]:[];
 }
-const WQ={ps5:'PlayStation 5',ps5p:'PlayStation 5 Pro',xsx:'Xbox Series X',dsense:'DualSense',deck:'Steam Deck',mba:'MacBook Air Apple silicon',ipad:'iPad (11th generation)',rtx:'GeForce RTX 50 series',mx3:'Logitech MX Master',app2:'AirPods Pro',xm5:'Sony WH-1000XM5',fire:'Fire TV Stick',dyson:'Dyson cordless vacuum',roomba:'Roomba',af1:'Air Force 1 (shoe)',samba:'Adidas Samba',nb550:'New Balance 550',sauvage:'Sauvage (fragrance)',oralb:'Oral-B',tonie:'Toniebox',pokemon:'Pokémon Trading Card Game'};
+const WQ={ps5:'PlayStation 5',sw2:'Nintendo Switch 2',xsx:'Xbox Series X and Series S',dsense:'DualSense',deck:'Steam Deck',iph16:'iPhone 16',iph16p:'iPhone 16 Pro',s25:'Samsung Galaxy S25',px9:'Pixel 9',app2:'AirPods Pro',xm5:'Sony WH-1000XM5',roomba:'Roomba',af1:'Nike Air Force 1',samba:'Adidas Samba',tonie:'Toniebox'};
+const STEAM={hogw:990080,cp77:1091500,rdr2:1174180,bg3:1086940,enr:2622380,mhw:2246340,e33:1903340,bf6:2807960};
 function loadImg(u){return new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(u))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u})}
 function removeBg(cv){
  const w=cv.width,h=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,w,h),d=im.data,P=(x,y)=>y*w+x;
@@ -423,12 +427,15 @@ async function prep(u,cut){
 }
 function paint(id){document.querySelectorAll('.pimg[data-img]').forEach(el=>{if(el.dataset.img===id&&byId[id])el.outerHTML=pimg(byId[id].c,id)})}
 async function loadPic(id){const p=byId[id];if(!p)return;
- try{let c=(IMG[id]||{}).cand;
-  if(!c||!c.length){c=await wikiCands(WQ[id]||(p.game?p.n+' video game':p.n),'en');if(!c.length)c=await wikiCands(p.n,'de')}
+ try{
+  if(p.game){const app=STEAM[id.replace(/-[dg]$/,'')];
+   if(!app){imgPut(id,{none:1,cand:[],i:0});return}
+   const src=`https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/library_600x900.jpg`;
+   imgPut(id,{src,cand:[src],i:0,cover:1});paint(id);const tw=byId[p.twin];if(tw&&!IMG[tw.id]){imgPut(tw.id,{src,cand:[src],i:0,cover:1});paint(tw.id)}return}
+  let c=(IMG[id]||{}).cand;
+  if(!c||!c.length)c=WQ[id]?await wikiImg(WQ[id]):[];
   if(!c.length){imgPut(id,{none:1,cand:[],i:0});return}
-  const i=(IMG[id]||{}).i||0,src=await prep(c[i%c.length],!p.game);
-  imgPut(id,{src,cand:c,i,cover:!!p.game});paint(id);
-  const tw=p.twin&&byId[p.twin];if(tw&&!IMG[tw.id]){imgPut(tw.id,{src,cand:c,i,cover:1});paint(tw.id)}
+  const src=await prep(c[0],true);imgPut(id,{src,cand:c,i:0,cover:false});paint(id);
  }catch(e){netOk=false;want.clear()}
 }
 function pump(){if(S.pics===false)return;while(busy<3&&want.size&&netOk){const id=want.values().next().value;want.delete(id);if(IMG[id]||tried.has(id))continue;tried.add(id);busy++;loadPic(id).finally(()=>{busy--;pump()})}}
@@ -523,7 +530,7 @@ const V={
   const sk=SKINS.map(s=>`<button class="skin ${S.skin===s.id?'act':''}" data-skin="${s.id}" aria-pressed="${S.skin===s.id}"><div class="pv" style="background:${s.bg};color:${s.ink}"><b style="font-family:${s.id==='deal'?'Archivo Black':s.id==='neon'?'Chakra Petch':'inherit'}">DEALS <span style="color:${s.c1}">FINDER</span></b><i style="background:${s.c2};width:90%"></i><i style="background:${s.c3};width:55%"></i><i style="background:${s.c1};width:30%"></i></div><span>${s.n}<small>${s.d}</small></span></button>`).join('');
   return`<section class="sec"><div class="sech"><h2>Design</h2></div><div class="skins">${sk}</div></section>
   <section class="sec"><div class="sech"><h2>Produktbilder</h2></div><div class="box" style="margin-top:0">
-   <div class="sw"><div><b>Bilder anzeigen</b><p class="note">Fotos aus Wikipedia, sonst Symbole. Laden nur online in der App auf GitHub Pages, nicht in der Claude-Vorschau.</p></div><button class="tg ${S.pics!==false?'on':''}" id="tgP" aria-label="Bilder anzeigen" aria-pressed="${S.pics!==false}"></button></div>
+   <div class="sw"><div><b>Bilder anzeigen</b><p class="note">Nur geprüfte Bilder: Produktfotos aus dem passenden Wikipedia-Artikel, Spiele-Cover aus dem Steam-Shop, sonst Symbole oder dein eigenes Foto. Laden nur online in der App auf GitHub Pages, nicht in der Claude-Vorschau.</p></div><button class="tg ${S.pics!==false?'on':''}" id="tgP" aria-label="Bilder anzeigen" aria-pressed="${S.pics!==false}"></button></div>
    <div class="sw"><div><b>Hintergrund entfernen</b><p class="note">Schneidet einfarbige Hintergründe automatisch weg. Spiele-Cover bleiben ganz.</p></div><button class="tg ${S.cut!==false?'on':''}" id="tgC" aria-label="Hintergrund entfernen" aria-pressed="${S.cut!==false}"></button></div>
    <div class="rowb"><button class="btn sm" id="reImg">Bilder neu laden</button></div></div></section>
   <section class="sec"><div class="sech"><h2>Ansicht</h2></div><div class="seg"><button data-lay="list" class="${S.layout!=='grid'?'act':''}">Kompakte Liste</button><button data-lay="grid" class="${S.layout==='grid'?'act':''}">Kacheln</button></div></section>
@@ -615,7 +622,7 @@ function spark(p){
 function openP(id){
  const p=byId[id];cur=p;const os=offers(p),b=os[0],sp=spark(p),w=S.watch.find(x=>x.id===id),q=enc(p.n);
  showSheet(`${head(esc(p.n))}<div class="big">${pimg(p.c,p.id)}<div><small>Bester Preis inkl. Versand</small><span class="price">${eur(b.tot)}</span><small style="margin-top:6px">bei <b style="color:var(--ink)">${esc(b.o.n)}</b> · <span class="badge" style="width:auto;height:auto;transform:none;border-radius:6px;padding:0 6px;box-shadow:none">−${disc(p)} %</span> · UVP ${eur(p.uvp)}</small></div></div>
- ${S.pics!==false?`<div class="rowb" style="margin-top:10px"><button class="btn sm" data-pic="next">Anderes Bild</button><label class="btn sm" style="cursor:pointer">Eigenes Foto<input type="file" accept="image/*" id="picF" hidden></label><button class="btn sm" data-pic="none">Symbol</button></div>`:''}
+ ${S.pics!==false?`<div class="rowb" style="margin-top:10px"><button class="btn sm" data-pic="next">Bild neu laden</button><label class="btn sm" style="cursor:pointer">Eigenes Foto<input type="file" accept="image/*" id="picF" hidden></label><button class="btn sm" data-pic="none">Symbol</button></div>`:''}
  ${p.game?`<div class="box" style="gap:8px"><div class="seg"><button data-twin="${p.id.replace(/-[dg]$/,'-d')}" class="${p.c==='disc'?'act':''}">Disc (CD)</button><button data-twin="${p.id.replace(/-[dg]$/,'-g')}" class="${p.c==='digital'?'act':''}">Digital</button></div><span class="note" style="margin:0">Plattform: ${esc(p.plat)} · andere Version ab ${eur(best(byId[p.twin]).tot)}</span></div>`:''}
  <div class="box chart"><div class="lbl"><span>Preisverlauf 30 Tage</span><span>Tief ${eur(sp.mn)} · Hoch ${eur(sp.mx)}</span></div>${sp.svg}<div class="lbl"><span>vor 30 Tagen</span><span>${sp.now<=sp.mn+.01?'jetzt Tiefstpreis':'heute'}</span></div></div>
  <div class="sech" style="margin-top:18px;margin-bottom:8px"><h2 style="font-size:19px">${os.length} Shops im Vergleich</h2></div>
@@ -643,7 +650,7 @@ $('panel').addEventListener('click',e=>{
   if(t.dataset.pic==='none'){imgPut(p.id,{...m,src:null,none:1});openP(p.id);render();return}
   if(m.cand&&m.cand.length>1){const i=((m.i||0)+1)%m.cand.length;toast('Lade Bild '+(i+1)+' von '+m.cand.length+' …');prep(m.cand[i],!p.game).then(src=>{imgPut(p.id,{...m,src,i,none:0,cover:!!p.game});if(cur===p)openP(p.id);render()}).catch(()=>toast('Bild nicht erreichbar'));return}
   if(m.cand&&m.cand.length===1&&m.none){prep(m.cand[0],!p.game).then(src=>{imgPut(p.id,{...m,src,none:0});openP(p.id);render()}).catch(()=>{});return}
-  delete IMG[p.id];tried.delete(p.id);netOk=true;toast('Suche Bilder …');loadPic(p.id).then(()=>{if(cur===p)openP(p.id);render();if(!(IMG[p.id]||{}).src)toast('Kein Bild gefunden – lade ein eigenes Foto hoch')});return}
+  delete IMG[p.id];tried.delete(p.id);netOk=true;loadPic(p.id).then(()=>{if(cur===p)openP(p.id);render();if(!(IMG[p.id]||{}).src)toast('Für dieses Produkt habe ich kein sicheres Bild – lade gern ein eigenes Foto hoch')});return}
  if(t.dataset.m){document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('act',b===t));updTgt();return}
  if(!p)return;const w=S.watch.find(x=>x.id===p.id);
  if(t.id==='wSave'){
@@ -733,7 +740,8 @@ let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-las
 /* ---------- Start ---------- */
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 applySkin();drawBell();render();
-idb().then(idbAll).then(()=>render());
+idb().then(idbAll).then(()=>{if(S.imgV!==2){imgClear();S.imgV=2;save()}render()});
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const b=t.closest('.pimg');if(!b)return;const id=b.dataset.img;if(IMG[id]&&/^https?:/.test(IMG[id].src||''))imgPut(id,{...IMG[id],src:null,none:1});b.classList.remove('cover');b.innerHTML=ICON[b.dataset.cat]||ICON.all},true);
 if(S.alarm)checkAlarms();
 setInterval(()=>{if(S.alarm)checkAlarms()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.alarm){checkAlarms();if(tab==='list')render()}});

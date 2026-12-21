@@ -1,4 +1,4 @@
-# DEALS FINDER – V0.06
+# DEALS FINDER – V0.07
 
 Preisvergleich fürs Handy: Kategorien (Hardware, Spiele Disc/Digital, Technik …), Shop-Vergleich, Merkliste, eigene Shops wie Steam und Alarm-Modus mit Prozent-Schwelle. Vier Designs: Neon, Clean, Deal, iOS.
 
