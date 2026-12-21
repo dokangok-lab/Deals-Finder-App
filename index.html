@@ -35,7 +35,7 @@ html,body{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:var(--fh);line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .price{font-family:var(--fh);font-weight:700;font-variant-numeric:tabular-nums}
@@ -100,9 +100,9 @@ header{position:sticky;top:0;z-index:30;background:var(--hbg);color:var(--hink);
 .vt svg{width:18px;height:18px}
 .cats{display:flex;gap:10px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;width:72px;border:0;background:none;display:grid;justify-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);scroll-snap-align:start;padding:0}
-.cats .ic{width:60px;height:60px;border-radius:var(--r);display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
-.cats .ic svg{width:32px;height:32px}
+.cats button{flex:0 0 72px;width:72px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-appearance:none;appearance:none;font-size:12px;font-weight:600;color:var(--mute);scroll-snap-align:start;padding:0}
+.cats .ic{flex:0 0 60px;width:60px;height:60px;min-height:60px;box-sizing:border-box;border-radius:var(--r);display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cats .ic svg{display:block;width:32px;height:32px;flex:none}
 .cats button.act{color:var(--ink)}
 .cats button.act .ic{background:var(--acc);border-color:var(--acc);color:#fff}
 [data-skin=neon] .cats button.act .ic{color:#000;box-shadow:var(--glow) var(--acc)}
@@ -245,8 +245,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.07';
+const APP_VERSION='V0.08';
 const APP_VERLAUF=[
+ {v:'V0.08',d:'21.12.2026',t:'Updates kommen jetzt sofort an: die App lädt neue Versionen selbst und startet neu. Neuer Knopf „Nach Update suchen“ in den Einstellungen.'},
  {v:'V0.07',d:'21.12.2026',t:'Falsche Bilder behoben: keine freie Wikipedia-Suche mehr. Nur noch Fotos aus dem Artikel genau zu diesem Produkt, Spiele-Cover aus dem Steam-Shop, sonst Symbol. Alte Bilder werden automatisch gelöscht.'},
  {v:'V0.06',d:'21.12.2026',t:'Neues App-Icon (Preisschild mit %) in eigenen Varianten für iPhone/iPad, Android (inkl. Themen-Icon), Windows (Kacheln, favicon) und Mac (macOS-Form).'},
  {v:'V0.05',d:'21.12.2026',t:'Echte Produktbilder aus Wikipedia, Hintergrund wird automatisch entfernt. Im Produkt: anderes Bild wählen, eigenes Foto hochladen oder Symbol zeigen. Neue Einstellungen unter Produktbilder.'},
@@ -539,7 +540,7 @@ const V={
    <div class="sw"><div><b>Mitteilungen</b><p class="note">Auf dem iPhone nur in der App vom Home-Bildschirm.</p></div><button class="tg ${S.notif?'on':''}" id="tgN" aria-label="Mitteilungen" aria-pressed="${S.notif}"></button></div></div></section>
   <section class="sec"><div class="sech"><h2>Preise testen</h2></div><div class="box" style="margin-top:0"><p class="note">Spring Tage weiter, um zu sehen, wie sich die Beispielpreise ändern und ob ein Alarm auslöst. Simulierter Tag: <b>${S.dayOff?'+'+S.dayOff:'heute'}</b></p><div class="rowb"><button class="btn" id="d1">+1 Tag</button><button class="btn" id="d7">+7 Tage</button><button class="btn" id="d0">Heute</button></div></div></section>
   <section class="sec"><div class="sech"><h2>Daten</h2></div><div class="box" style="margin-top:0"><p class="note">Alles bleibt nur auf diesem Gerät.</p><div class="rowb"><button class="btn" id="wipe">Alles zurücksetzen</button></div><div id="wipeC"></div></div></section>
-  <section class="sec"><div class="sech"><h2>Version ${APP_VERSION}</h2></div><div class="box" style="margin-top:0">${APP_VERLAUF.map(x=>`<p class="note"><b>${x.v}</b> · ${x.d}<br>${esc(x.t)}</p>`).join('')}</div></section>`;
+  <section class="sec"><div class="sech"><h2>Version ${APP_VERSION}</h2><button class="btn sm pri" id="upd">Nach Update suchen</button></div><div class="box" style="margin-top:0">${APP_VERLAUF.map(x=>`<p class="note"><b>${x.v}</b> · ${x.d}<br>${esc(x.t)}</p>`).join('')}</div></section>`;
  }
 };
 const L={
@@ -585,6 +586,7 @@ $('view').addEventListener('click',e=>{
  if(id==='tgA')return setAlarm(!S.alarm);
  if(id==='tgP'){S.pics=S.pics===false;save();render();return}
  if(id==='tgC'){S.cut=S.cut===false;save();imgClear();render();toast(S.cut?'Hintergründe werden entfernt':'Bilder mit Hintergrund');return}
+ if(id==='upd')return checkUpdate();
  if(id==='reImg'){imgClear();render();toast('Bilder werden neu geladen');return}
  if(id==='tgN')return S.notif?(S.notif=false,save(),render()):askNotif();
  if(id==='aC'){checkAlarms(true);render()}
@@ -738,7 +740,23 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('button,a,input,select'))e.preventDefault();lastT=n},{passive:false});
 
 /* ---------- Start ---------- */
-try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* Updates sofort laden: Service Worker ohne Browser-Zwischenspeicher prüfen, bei neuer Version einmal neu laden */
+let swReg=null;
+try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){
+ const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+}}catch(e){}
+async function checkUpdate(){
+ try{if(!swReg){toast('Hier gibt es keine Updates (nur in der App auf GitHub Pages)');return}
+  toast('Suche nach Update …');await swReg.update();
+  const w=swReg.installing||swReg.waiting;if(w){w.postMessage('skip');return}
+  const r=await fetch('index.html',{cache:'no-store'}),t=await r.text(),m=t.match(/APP_VERSION='([^']+)'/);
+  if(m&&m[1]!==APP_VERSION){toast('Neue Version '+m[1]+' – lade neu …');const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));setTimeout(()=>location.reload(),600)}
+  else toast('Du hast die neueste Version ('+APP_VERSION+')');
+ }catch(e){toast('Keine Verbindung – später nochmal versuchen')}
+}
 applySkin();drawBell();render();
 idb().then(idbAll).then(()=>{if(S.imgV!==2){imgClear();S.imgV=2;save()}render()});
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const b=t.closest('.pimg');if(!b)return;const id=b.dataset.img;if(IMG[id]&&/^https?:/.test(IMG[id].src||''))imgPut(id,{...IMG[id],src:null,none:1});b.classList.remove('cover');b.innerHTML=ICON[b.dataset.cat]||ICON.all},true);
