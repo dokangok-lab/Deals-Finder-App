@@ -253,8 +253,9 @@ nav button.act .cnt{position:static;background:#fff;color:var(--hot)}
 
 <script>
 {
-const APP_VERSION='V0.11';
+const APP_VERSION='V0.12';
 const APP_VERLAUF=[
+ {v:'V0.12',d:'21.12.2026',t:'Produkte aktualisiert (Stand Dezember 2026): iPhone 18 Pro/Pro Max, iPhone 17, Galaxy S26/S26 Ultra, Pixel 11/11 Pro, GTA VI, EA FC 27, Resident Evil Requiem, 007 First Light, Pragmata, Onimusha.'},
  {v:'V0.11',d:'21.12.2026',t:'Cover-Kette: Findet Steam kein Cover (z. B. bei reinen Konsolenspielen) oder lädt es nicht, nimmt die App das Cover desselben Spiels aus Wikipedia. Mit „Anderes Cover“ zwischen den Quellen wechseln.'},
  {v:'V0.10',d:'21.12.2026',t:'Mehr Key-Shops für PC-Spiele: offizielle Händler Green Man Gaming, GamersGate, IndieGala sowie die Marktplätze Eneba, Kinguin, G2A und Gamivo (mit Hinweis, in den Einstellungen abschaltbar).'},
  {v:'V0.09',d:'21.12.2026',t:'Konsolen-Filter: PlayStation, Xbox, Switch 2 oder PC wählen – gilt für Hardware, Disc und Digital. Bei Download-Spielen zeigt der Preisvergleich dann nur die Shops für diese Konsole.'},
@@ -331,7 +332,7 @@ const CATS=[
  {id:'kids',n:'Spielzeug',s:['amazon','otto','kaufland','galaxus','ebay']},
 ];
 const P=[
- ['iph16','iPhone 16 128 GB','phone',949,.86],['iph16p','iPhone 16 Pro 256 GB','phone',1329,.88],['s25','Samsung Galaxy S25 128 GB','phone',899,.74],['px9','Google Pixel 9','phone',899,.7],['a56','Samsung Galaxy A56','phone',449,.78],['nth3','Nothing Phone (3a)','phone',349,.86],
+ ['ip18p','iPhone 18 Pro 256 GB','phone',1449,.97],['ip18pm','iPhone 18 Pro Max 256 GB','phone',1599,.97],['ip17','iPhone 17 256 GB','phone',949,.86],['s26u','Samsung Galaxy S26 Ultra 256 GB','phone',1449,.7],['s26','Samsung Galaxy S26 256 GB','phone',999,.74],['px11p','Google Pixel 11 Pro 256 GB','phone',1199,.9],['px11','Google Pixel 11 256 GB','phone',999,.86],['a56','Samsung Galaxy A56','phone',449,.78],['nth3','Nothing Phone (3a)','phone',349,.86],
  ['ps5','PlayStation 5 Slim Digital','hw',449,.86],['ps5p','PlayStation 5 Pro','hw',799,.9],['sw2','Nintendo Switch 2','hw',469,.96],['xsx','Xbox Series X','hw',549,.84],['dsense','DualSense Controller','hw',74.99,.76],['deck','Steam Deck OLED 512 GB','hw',569,.97],
  ['mba','MacBook Air 13" M3','pc',1299,.76],['ipad','iPad 11" 128 GB','pc',399,.84],['rtx','RTX 5070 Grafikkarte','pc',649,.9],['mx3','Logitech MX Master 3S','pc',119,.68],['ssd','Samsung 990 Pro 2 TB','pc',219,.66],['mon','LG UltraGear 27" 165 Hz','pc',299,.7],
  ['lgc4','LG OLED C4 55"','tv',1999,.6],['app2','AirPods Pro 2','tv',279,.74],['xm5','Sony WH-1000XM5','tv',419,.66],['sonos','Sonos Era 100','tv',279,.78],['jbl','JBL Flip 6','tv',149,.62],['fire','Fire TV Stick 4K Max','tv',79.99,.6],
@@ -343,7 +344,7 @@ const P=[
 /* Spiele: je Spiel eine Disc- und eine Digital-Version */
 const DIGI={PC:['steam','epic','gmg','fanatical','gplanet','ggate','igala','ig','mmoga','eneba','kinguin','g2a','gamivo'],PS5:['psn'],Xbox:['xbox'],Switch:['eshop']};
 [
- ['fc26','EA Sports FC 26','PS5,Xbox,PC,Switch',79.99,.62],['yotei','Ghost of Yōtei','PS5',79.99,.82],['mkw','Mario Kart World','Switch',89.99,.9],
+ ['gta6','Grand Theft Auto VI','PS5,Xbox',79.99,.93],['fc27','EA Sports FC 27','PS5,Xbox,PC,Switch',79.99,.78],['rer','Resident Evil Requiem','PS5,Xbox,PC',79.99,.72],['bond','007 First Light','PS5,Xbox,PC',69.99,.74],['prag','Pragmata','PS5,Xbox,PC',69.99,.76],['oni','Onimusha: Way of the Sword','PS5,Xbox,PC',69.99,.84],['fc26','EA Sports FC 26','PS5,Xbox,PC,Switch',79.99,.38],['yotei','Ghost of Yōtei','PS5',79.99,.82],['mkw','Mario Kart World','Switch',89.99,.9],
  ['bf6','Battlefield 6','PS5,Xbox,PC',79.99,.78],['bo7','Call of Duty: Black Ops 7','PS5,Xbox,PC',79.99,.74],['hogw','Hogwarts Legacy','PS5,Xbox,PC,Switch',69.99,.45],
  ['cp77','Cyberpunk 2077 Ultimate','PS5,Xbox,PC',59.99,.6,['gog']],['rdr2','Red Dead Redemption 2','PS5,Xbox,PC',59.99,.42],['mc','Minecraft','PS5,Xbox,PC,Switch',29.99,.8],
  ['pkza','Pokémon-Legenden: Z-A','Switch',59.99,.88],['e33','Clair Obscur: Expedition 33','PS5,Xbox,PC',49.99,.8],['mhw','Monster Hunter Wilds','PS5,Xbox,PC',69.99,.6],
@@ -427,8 +428,8 @@ async function wikiImg(title,cover){
  const j=await r.json(),pg=Object.values((j.query||{}).pages||{})[0],u=pg&&pg.thumbnail&&pg.thumbnail.source;
  return u&&!/\.svg/i.test(u)&&!/logo/i.test(u)?[u]:[];
 }
-const WQ={ps5:'PlayStation 5',sw2:'Nintendo Switch 2',xsx:'Xbox Series X and Series S',dsense:'DualSense',deck:'Steam Deck',iph16:'iPhone 16',iph16p:'iPhone 16 Pro',s25:'Samsung Galaxy S25',px9:'Pixel 9',app2:'AirPods Pro',xm5:'Sony WH-1000XM5',roomba:'Roomba',af1:'Nike Air Force 1',samba:'Adidas Samba',tonie:'Toniebox'};
-const WG={fc26:'EA Sports FC 26',yotei:'Ghost of Yōtei',mkw:'Mario Kart World',bf6:'Battlefield 6',bo7:'Call of Duty: Black Ops 7',hogw:'Hogwarts Legacy',cp77:'Cyberpunk 2077',rdr2:'Red Dead Redemption 2',mc:'Minecraft',pkza:'Pokémon Legends: Z-A',e33:'Clair Obscur: Expedition 33',mhw:'Monster Hunter Wilds',bg3:"Baldur's Gate 3",enr:'Elden Ring Nightreign'};
+const WQ={ps5:'PlayStation 5',sw2:'Nintendo Switch 2',xsx:'Xbox Series X and Series S',dsense:'DualSense',deck:'Steam Deck',ip18p:'iPhone 18 Pro',ip18pm:'iPhone 18 Pro',ip17:'iPhone 17',s26:'Samsung Galaxy S26',s26u:'Samsung Galaxy S26',px11:'Pixel 11',px11p:'Pixel 11',app2:'AirPods Pro',xm5:'Sony WH-1000XM5',roomba:'Roomba',af1:'Nike Air Force 1',samba:'Adidas Samba',tonie:'Toniebox'};
+const WG={gta6:'Grand Theft Auto VI',fc27:'EA Sports FC 27',rer:'Resident Evil Requiem',bond:'007 First Light',prag:'Pragmata',oni:'Onimusha: Way of the Sword',fc26:'EA Sports FC 26',yotei:'Ghost of Yōtei',mkw:'Mario Kart World',bf6:'Battlefield 6',bo7:'Call of Duty: Black Ops 7',hogw:'Hogwarts Legacy',cp77:'Cyberpunk 2077',rdr2:'Red Dead Redemption 2',mc:'Minecraft',pkza:'Pokémon Legends: Z-A',e33:'Clair Obscur: Expedition 33',mhw:'Monster Hunter Wilds',bg3:"Baldur's Gate 3",enr:'Elden Ring Nightreign'};
 const STEAM={hogw:990080,cp77:1091500,rdr2:1174180,bg3:1086940,enr:2622380,mhw:2246340,e33:1903340,bf6:2807960};
 function loadImg(u){return new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(u))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u})}
 function removeBg(cv){
@@ -541,7 +542,7 @@ const GAMECATS=['all','hw','disc','digital'];
 function byPlat(list,keepOther){if(!S.plat||S.plat==='all'||(tab!=='search'&&!GAMECATS.includes(cat)))return list;return list.filter(p=>p.plats?p.plats.includes(S.plat):!!keepOther)}
 function platBar(){if(!GAMECATS.includes(cat)&&tab!=='search')return'';
  return`<div class="pf" role="group" aria-label="Konsole"><span class="lb">Konsole</span>${PLATS.map(([k,n,c])=>`<button data-plat="${k}" class="${(S.plat||'all')===k?'act':''}" style="--c:${c}" aria-pressed="${(S.plat||'all')===k}"><i></i>${n}</button>`).join('')}</div>`}
-const demoNote='<p class="note">Beispielpreise zum Ausprobieren – die Shop-Links öffnen die echten Shops.</p>';
+const demoNote='<p class="note"><b>Wichtig:</b> Preise und Rabatte sind noch Beispielwerte, keine echten Angebote. Die Shop-Links öffnen die echten Shops mit den aktuellen Preisen.</p>';
 
 /* ---------- Ansichten ---------- */
 const V={
